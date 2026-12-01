@@ -2,6 +2,10 @@
 
 Run one engine per match server. Call the Rust library via `Engine::handle(&event)` serially, or exchange one JSON object per line with `emo-source run`. Action execution belongs to the host. A plugin may return several actions, in registry order. The host should complete applicable actions before taking the next snapshot. An action's `player` and `life` refer to a connection ID and its spawn generation. Recheck both for delayed application. Map-wide actions omit the player.
 
+## Embedded ABI v1
+
+Load the musl shared library in the ARM64 host. Call `emo_rules_v1_open(config_json)` with a NUL-terminated UTF-8 JSON configuration. Check the returned opaque pointer before use. Call `emo_rules_v1_event(handle, event_json)` serially and copy the returned NUL-terminated JSON before the next call. It follows the CLI sequence, actions and error contract for typed events. Call `emo_rules_v1_close(handle)` once. Handles own distinct match state. The embedded API uses memory-only profiles, including session-only loadouts when configured.
+
 ## Event contract
 
 | Field | Meaning |

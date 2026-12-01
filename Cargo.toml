@@ -12,3 +12,6 @@ tempfile = "3"
 
 [profile.release]
 strip = true
+
+[lib]
+crate-type = ["rlib", "cdylib"]

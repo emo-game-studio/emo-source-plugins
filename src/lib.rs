@@ -1,6 +1,7 @@
 //! Authoritative match plugins. Feed events serially into one Engine per server.
 mod bots;
 mod community;
+mod embedded;
 mod gameplay;
 mod model;
 mod modes;

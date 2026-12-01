@@ -31,6 +31,12 @@ JSONL
 
 只載入指定插件時，可使用 `{"Only":["emo-bot-objectives","emo-deathmatch"]}`。
 
+## 內建於 ARM64 伺服器
+
+Apple Container 玩法服使用同一套 Rust 規則，將配槍、C4 HUD 與地圖投票載入伺服器程序。原有 JSONL 執行檔可供獨立部署。在 Linux ARM64 Alpine 安裝 Cargo、GCC 和 musl-dev，執行 `./scripts/build-embedded-alpine.sh`，將 `target/release/libemo_source.so` 提供給宿主。此建置將 GCC unwind 函式靜態連入，只需映像內的 musl。
+
+558 個事件逐筆比較，內建版與獨立版的回覆一致，涵蓋 26 個模組與 948 個動作。Dust2 四個 Bot 搭配一名自動客戶端移動時，宿主及規則程序合計的 PSS 中位數為獨立版 19.47 MiB、內建版 19.49 MiB。空服停巡後，十秒內的伺服器 CPU 從單核心 9.23% 降至量測精度下的 0%。空服節能由宿主負責。[宿主整合](HOST.md)
+
 ## 無經濟與出生消音配槍
 
 ARM64 測試服採用下列設定。兩個選項屬於 `emo-loadouts`，可以分開切換，其他部署省略時預設關閉。
