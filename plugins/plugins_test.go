@@ -212,3 +212,18 @@ func TestLoadOneModule(t *testing.T) {
 		t.Fatal("unknown module accepted")
 	}
 }
+
+func TestSessionProfileExpiresAtDisconnect(t *testing.T) {
+	x := start(t, "de_dust2")
+	x.g.Config.SessionProfiles = true
+	x.send(Event{Kind: "command", Actor: 1, Command: "guns", Text: "aug"})
+	x.round = 0
+	x.send(Event{Kind: "map_start", Map: "cs_bloodstrike_source"})
+	if x.g.Profiles["guest-a"].Loadout != "aug" {
+		t.Fatal("preference lost across changelevel")
+	}
+	x.send(Event{Kind: "disconnect", Actor: 1})
+	if _, ok := x.g.Profiles["guest-a"]; ok {
+		t.Fatal("guest profile survived disconnect")
+	}
+}

@@ -52,6 +52,7 @@ type Action struct {
 }
 type Config struct {
 	InstantKnife            bool
+	SessionProfiles         bool // unique per-connection account keys, release at disconnect
 	Only, Disabled, Enabled []string
 	TeamSize                int
 	Invite                  string
@@ -208,17 +209,24 @@ func (g *Engine) Handle(e Event) ([]Action, error) {
 	if e.Kind == "round_start" && e.Round <= g.round {
 		return nil, errors.New("round did not advance")
 	}
-	roster := map[int]Player{}
+	roster := make(map[int]struct{}, len(e.Players))
+	var actor, other Player
 	for _, p := range e.Players {
-		if p.ID < 1 || p.Life < 0 || roster[p.ID].ID != 0 {
+		if _, exists := roster[p.ID]; p.ID < 1 || p.Life < 0 || exists {
 			return nil, errors.New("invalid player identity")
 		}
-		roster[p.ID] = p
+		roster[p.ID] = struct{}{}
+		if p.ID == e.Actor {
+			actor = p
+		}
+		if p.ID == e.Other {
+			other = p
+		}
 	}
-	if e.Actor != 0 && roster[e.Actor].ID == 0 {
+	if e.Actor != 0 && actor.ID == 0 {
 		return nil, errors.New("actor missing from roster")
 	}
-	if e.Other != 0 && roster[e.Other].ID == 0 {
+	if e.Other != 0 && other.ID == 0 {
 		return nil, errors.New("other missing from roster")
 	}
 	if e.Kind == "bomb_planted" && (math.IsNaN(e.Seconds) || e.Seconds <= 0 || e.Seconds > 600) {
@@ -296,7 +304,7 @@ func (g *Engine) Handle(e Event) ([]Action, error) {
 			s.snaps = 0
 		}
 	}
-	f := frame{Engine: g, Event: e, actor: roster[e.Actor], other: roster[e.Other]}
+	f := frame{Engine: g, Event: e, actor: actor, other: other}
 	if s := g.people[e.Actor]; s != nil {
 		switch e.Kind {
 		case "input", "player_team", "player_hurt":
@@ -315,9 +323,13 @@ func (g *Engine) Handle(e Event) ([]Action, error) {
 		}
 	}
 	for id := range g.people {
-		if roster[id].ID == 0 || e.Kind == "disconnect" && id == e.Actor {
+		if _, present := roster[id]; !present || e.Kind == "disconnect" && id == e.Actor {
 			delete(g.people, id)
 		}
+	}
+	if g.Config.SessionProfiles && e.Kind == "disconnect" && actor.Account != "" {
+		delete(g.Profiles, actor.Account)
+		g.Dirty = true
 	}
 	return f.actions, nil
 }
