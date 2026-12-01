@@ -19,7 +19,7 @@ Call `tick` regularly for timers. Use `input` for actual player activity, not ev
 
 ## Loadout presets
 
-With `emo-loadouts` enabled, `NoEconomy` emits `economy_rules` at map start with `cash: 0`, `purchases: false` and `awards: false`. A host with a wallet or payout path must enforce the policy before crediting or debiting balances. It can also dispatch `before_cash_award` and honor `deny_cash_award`. Route buy, rebuy, autobuy and ammunition purchases through the buy gate. The ARM64 prototype has no cash ledger or retail shop and sends zero local cash and an inactive buy zone on the wire.
+With `emo-loadouts` enabled, `NoEconomy` emits `economy_rules` at map start with `cash: 0`, `purchases: false` and `awards: false`. A host with a wallet or payout path must enforce the policy before crediting or debiting balances. It can also dispatch `before_cash_award` and honor `deny_cash_award`. When purchases are disabled, silently consume buy-menu, equipment, direct buy, rebuy, autobuy and ammunition commands before input throttling. Preserve any open loadout or vote menu. The ARM64 prototype has no cash ledger or retail shop and sends zero local cash and an inactive buy zone on the wire.
 
 With `SpawnSuppressed`, an `equip` action contains `suppressed_weapons`, a list of compatible weapon names in the grant. Initialize attachments and select the matching world model and first-person draw before sending the first snapshot for that spawn. In CS:S build 11003710 the regular M4A1 and USP classes each expose `m_bSilencerOn`. Set the switch timer to zero and deploy the silenced draw immediately. The optional suppressor toggle for already held weapons is a separate action.
 
