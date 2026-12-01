@@ -114,6 +114,14 @@ pub struct Event {
 #[derive(Default, Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
+    #[serde(rename = "NoEconomy", alias = "noEconomy", alias = "noeconomy")]
+    pub no_economy: bool,
+    #[serde(
+        rename = "SpawnSuppressed",
+        alias = "spawnSuppressed",
+        alias = "spawnsuppressed"
+    )]
+    pub spawn_suppressed: bool,
     #[serde(
         rename = "InstantKnife",
         alias = "instantKnife",

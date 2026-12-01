@@ -23,7 +23,7 @@
 | emo-teams | dm-mix-team-bots | 維持各隊目標人數、按人數與評分選擇平衡人選，產生週期換邊動作。 |
 | emo-titles | dm-mix-titles | 依武器擊殺、拆彈與救援累積解鎖，提供稱號選擇及出生套用。 |
 | emo-dm-basics | dm_basics | DM 地圖的手動重生、換彈時補備彈。 |
-| emo-loadouts | dm_equipment | 槍組選單、記住選擇、出生配槍及護甲。 |
+| emo-loadouts | dm_equipment | 槍組選單、記住選擇、出生配槍及護甲。可啟用無經濟模式與 M4A1／USP 出生即消音。 |
 | emo-spawns | dm_preset_spawns | 使用宿主提供的出生點，挑離存活玩家較遠的可用位置；管理員可增設與清除候選點。 |
 | emo-spawn-shield | dm_spawn_protection | 出生保護時間與承傷前的取消判定。 |
 | emo-nav-guard | emo-bot-nav-guard | 路徑阻塞或目的座標無效時要求保留任務並重新規劃。預設停用。 |

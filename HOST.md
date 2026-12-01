@@ -17,6 +17,12 @@ Run one engine per match server. Call the Rust library via `Engine::handle(&even
 
 Call `tick` regularly for timers. Use `input` for actual player activity, not every idle user command. Feed `roster_changed` after membership changes. Send `choose_spawn`, `before_damage`, `before_collision` and `buy` before committing the corresponding host operation. The `takeover` action requires an atomic transfer of the observed teammate Bot's equipment and position and retirement of that Bot in the same round. Trusted `movement_sample` observations feed moderator review. `bot_sight` carries the observed enemy as Other and its visibility; `nav_step` can report a blocked route or invalid target. The field and action definitions live in [model](src/model.rs) and [engine](src/lib.rs).
 
+## Loadout presets
+
+With `emo-loadouts` enabled, `NoEconomy` emits `economy_rules` at map start with `cash: 0`, `purchases: false` and `awards: false`. A host with a wallet or payout path must enforce the policy before crediting or debiting balances. It can also dispatch `before_cash_award` and honor `deny_cash_award`. Route buy, rebuy, autobuy and ammunition purchases through the buy gate. The ARM64 prototype has no cash ledger or retail shop and sends zero local cash and an inactive buy zone on the wire.
+
+With `SpawnSuppressed`, an `equip` action contains `suppressed_weapons`, a list of compatible weapon names in the grant. Initialize attachments and select the matching world model and first-person draw before sending the first snapshot for that spawn. In CS:S build 11003710 the regular M4A1 and USP classes each expose `m_bSilencerOn`. Set the switch timer to zero and deploy the silenced draw immediately. The optional suppressor toggle for already held weapons is a separate action.
+
 ## Bot socket adapter
 
 `watch-bots` polls the Linux abstract Unix datagram socket `css-arm64-bot-events` every 100 ms. Its write operation is `respawn` with expected life and round. It processes a single authoritative `de_dust2` world. A full host that already applies deathmatch respawns should use one respawn owner. Socket polling can coalesce intermediate changes between snapshots. The adapter does not forward weapon, economy, chat or HUD actions into the stock game protocol.

@@ -31,6 +31,18 @@ JSONL
 
 只載入指定插件時，可使用 `{"Only":["emo-bot-objectives","emo-deathmatch"]}`。
 
+## 無經濟與出生消音配槍
+
+ARM64 測試服採用下列設定。兩個選項屬於 `emo-loadouts`，可以分開切換，其他部署省略時預設關閉。
+
+```json
+{"Only":["emo-loadouts","emo-hud","emo-rock-the-vote"],"NoEconomy":true,"SpawnSuppressed":true,"SessionProfiles":true}
+```
+
+- **NoEconomy** 讓每張地圖使用零現金、關閉購買與金錢獎勵。玩家用 `!guns` 選擇下一次出生的免費裝備。測試服已驗證購買、重購、自動購買和買彈被拒絕，仍能選槍。關閉此選項會回到宿主原有的購買能力。
+- **SpawnSuppressed** 在同一個 `equip` 動作中列出已裝消音器的槍。配發 M4A1＋USP 時兩把都已裝好；選 AUG 時只處理副武器 USP。宿主可在第一份世界狀態一起建立武器、第三人稱模型與第一人稱拔槍動畫。
+- **協定驗證** 在 Dust2 的第一次出生和回合重生皆收到 M4A1 的 `ACT_VM_DRAW_SILENCED`（序列 5），切到 USP 時收到該模型的序列 6。關閉模式的對照服收到 M4A1 的一般拔槍序列 12。原版客戶端的畫面仍待真人連線確認。
+
 ## 宿主支援
 
 - **ARM64 相容服**已有本機 Bot 事件 socket 的版本，可以在相同 Linux 網路命名空間、相同有效 UID 下執行 `./build/emo-source watch-bots`。它監看回合、C4 和各 Bot 的生命編號，執行帶回合與生命編號保護的 DM 復活，並輸出觀察事件與 C4 倒數。Bot 路徑和 C4 任務分配由相容服執行。在 `de_dust2` 的實際隔離容器中已驗證死亡、插件復活與恢復行走。

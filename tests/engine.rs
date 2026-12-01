@@ -125,3 +125,53 @@ fn bot_rating_budget_resets_on_a_new_day() {
     engine.handle(&kill).unwrap();
     assert!(engine.profiles["fixture"].rating > 1015.);
 }
+
+#[test]
+fn loadout_only_rules_and_spawn_attachments_are_opt_in() {
+    for enabled in [false, true] {
+        let mut g = Engine::new(Config {
+            only: vec!["emo-loadouts".into()],
+            no_economy: enabled,
+            spawn_suppressed: enabled,
+            ..Config::default()
+        })
+        .unwrap();
+        let map = g
+            .handle(&event(json!({"Seq":1,"Kind":"map_start","Map":"de_dust2"})))
+            .unwrap();
+        assert_eq!(
+            map.iter().any(|a| a.kind == "economy_rules"
+                && a.args["cash"] == 0
+                && a.args["awards"] == false
+                && a.args["purchases"] == false),
+            enabled
+        );
+        let roster = json!([{"ID":1,"Life":2,"Alive":true,"Team":"CT","Account":"test"}]);
+        for (seq, kind, denial) in [
+            (2, "buy", "deny_purchase"),
+            (3, "before_cash_award", "deny_cash_award"),
+        ] {
+            let actions = g
+                .handle(&event(
+                    json!({"Seq":seq,"Kind":kind,"Actor":1,"Players":roster}),
+                ))
+                .unwrap();
+            assert_eq!(actions.iter().any(|a| a.kind == denial), enabled);
+        }
+        let spawn = event(json!({"Seq":4,"Kind":"player_spawn","Actor":1,"Players":roster}));
+        let actions = g.handle(&spawn).unwrap();
+        assert_eq!(actions.len(), 1);
+        assert_eq!(actions[0].kind, "equip");
+        assert_eq!(
+            actions[0].args.get("suppressed_weapons"),
+            enabled.then_some(json!(["m4a1", "usp"])).as_ref()
+        );
+        g.handle(&event(json!({"Seq":5,"Kind":"command","Actor":1,"Command":"guns","Text":"aug","Players":roster}))).unwrap();
+        let actions = g.handle(&Event { seq: 6, ..spawn }).unwrap();
+        assert_eq!(actions[0].args["primary"], "aug");
+        assert_eq!(
+            actions[0].args.get("suppressed_weapons"),
+            enabled.then_some(json!(["usp"])).as_ref()
+        );
+    }
+}

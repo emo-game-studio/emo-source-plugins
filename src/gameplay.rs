@@ -87,6 +87,23 @@ pub(super) fn basics(g: &mut Engine, c: &Context, out: &mut Output) {
 const LOADOUTS: [&str; 6] = ["ak47", "m4a1", "aug", "galil", "mp5navy", "famas"];
 pub(super) fn equipment(g: &mut Engine, c: &Context, out: &mut Output) {
     let p = c.p;
+    if g.cfg.no_economy {
+        match c.kind.as_str() {
+            "map_start" => out.all(
+                "economy_rules",
+                json!({"purchases":false, "awards":false, "cash":0}),
+            ),
+            "buy" => {
+                out.emit("deny_purchase", p, json!({"reason":"loadout_only"}));
+                return;
+            }
+            "before_cash_award" => {
+                out.emit("deny_cash_award", p, Value::Null);
+                return;
+            }
+            _ => {}
+        }
+    }
     if g.level.awp() {
         return;
     }
@@ -107,16 +124,21 @@ pub(super) fn equipment(g: &mut Engine, c: &Context, out: &mut Output) {
         return;
     }
     if c.kind == "player_spawn" && p.active() && p.alive && !p.keeper {
+        let spawn_suppressed = g.cfg.spawn_suppressed;
         let choice = g
             .profile(p)
             .map(|v| v.loadout.as_str())
             .filter(|s| LOADOUTS.contains(s))
             .unwrap_or(if p.team == "T" { "ak47" } else { "m4a1" });
-        out.emit(
-            "equip",
-            p,
-            json!({"primary":choice,"secondary":"usp","armor":100}),
-        );
+        let mut gear = json!({"primary":choice, "secondary":"usp", "armor":100});
+        if spawn_suppressed {
+            gear["suppressed_weapons"] = if choice == "m4a1" {
+                json!(["m4a1", "usp"])
+            } else {
+                json!(["usp"])
+            };
+        }
+        out.emit("equip", p, gear);
     }
 }
 pub(super) fn spawns(g: &mut Engine, c: &Context, out: &mut Output) {
