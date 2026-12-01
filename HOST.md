@@ -1,6 +1,6 @@
 # Host integration
 
-Run one engine per match server. Call `Handle` serially, or exchange one JSON object per line with `emo-source run`. Action execution belongs to the host. A plugin may return several actions, in registry order. The host should complete applicable actions before taking the next snapshot. An action's `player` and `life` refer to a connection ID and its spawn generation. Recheck both for delayed application. Map-wide actions omit the player.
+Run one engine per match server. Call the Rust library via `Engine::handle(&event)` serially, or exchange one JSON object per line with `emo-source run`. Action execution belongs to the host. A plugin may return several actions, in registry order. The host should complete applicable actions before taking the next snapshot. An action's `player` and `life` refer to a connection ID and its spawn generation. Recheck both for delayed application. Map-wide actions omit the player.
 
 ## Event contract
 
@@ -15,7 +15,7 @@ Run one engine per match server. Call `Handle` serially, or exchange one JSON ob
 | Day | Optional host calendar day for the daily bot-rating limit, with UTC date as the default. |
 | Spawns, Capacity | Map-specific candidate spawns at `map_start`, and server slot capacity for AFK decisions. |
 
-Call `tick` regularly for timers. Use `input` for actual player activity, not every idle user command. Feed `roster_changed` after membership changes. Send `choose_spawn`, `before_damage`, `before_collision` and `buy` before committing the corresponding host operation. The `takeover` action requires an atomic transfer of the observed teammate Bot's equipment and position and retirement of that Bot in the same round. Trusted `movement_sample` observations feed moderator review. `bot_sight` carries the observed enemy as Other and its visibility; `nav_step` can report a blocked route or invalid target. The field and action definitions live in [plugins](plugins/).
+Call `tick` regularly for timers. Use `input` for actual player activity, not every idle user command. Feed `roster_changed` after membership changes. Send `choose_spawn`, `before_damage`, `before_collision` and `buy` before committing the corresponding host operation. The `takeover` action requires an atomic transfer of the observed teammate Bot's equipment and position and retirement of that Bot in the same round. Trusted `movement_sample` observations feed moderator review. `bot_sight` carries the observed enemy as Other and its visibility; `nav_step` can report a blocked route or invalid target. The field and action definitions live in [model](src/model.rs) and [engine](src/lib.rs).
 
 ## Bot socket adapter
 
@@ -24,8 +24,11 @@ Call `tick` regularly for timers. Use `input` for actual player activity, not ev
 ## Verification
 
 ```sh
-go test -v ./...
-go vet ./...
+cargo test --locked
+cargo build --release --locked
+python3 tests/replay.py target/release/emo-source
 ```
 
 The tests exercise each catalog entry, replayed sequence numbers, stale lives and rounds, access to private commands, optional defaults, persisted preferences and the daily rating cap. The live socket check requires a separate running test host with four mixed-team Bots and the compiled binary available to it. Run `python3 scripts/check_bot_host.py /path/to/emo-source` from the host's application directory. It changes the test round, plants a C4 through the event API, kills one CT, verifies the plugin's respawn acknowledgment and measures subsequent horizontal movement.
+
+Existing JSONL hosts can replace the executable at the same path. Go hosts embedding the previous library can pin revision `79ede16` during migration, then switch to the JSONL interface. Profiles use the same field names and are saved through a mode-0600 temporary file and atomic rename.
